@@ -78,6 +78,7 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   1.1.3 (beta, 2026-11-26): no "Goal N" label on the goal line.
   1.1.4 (beta, 2026-11-26): grid lines thinner/darker, goal line dark grey, all one thickness.
   1.1.5 (beta, 2026-11-27): dragging + scrolling fixed (keepStill, top edge zone).
+  1.1.6 (beta, 2026-11-30): habit days history (5 → 7 days no longer lowers the past).
 - NAME (4.3): the app is called "Today" on screen (manifest name/short_name,
   <title>, apple-mobile-web-app-title — the home-screen label is fixed when
   an icon is ADDED, so rename before people add it). Internal names keep
@@ -369,6 +370,21 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   10 → 12 and → 14 through the real window, today needs 12, notes "Goal:
   10" yesterday / "Goal: 12" today, no-goal → goal keeps the past done,
   Lower direction 80 → 78 keeps 79s done.
+  DAYS HISTORY (1.1.6, "i just changed a habit from 5 days a week to 7 and
+  my consistency % went down instantly… the change is only now"): the same
+  idea for a habit's DAYS. `it.daysHist` = [{ds,days}] (first entry covers
+  everything before it); `daysOn(it,ds)` / `dueOn(it,ds,wi)` is the ONE
+  "is it due that day" check — habitConsistency, habitStreaks, _sumDays
+  (every bar chart), perfectStreaks, trackerChartSource's grey, a Habits
+  project's day panels, renderToday and Overview's Habits count all use it
+  (grep `.days.indexOf` should find nothing). `setHabitDays(it,days)` is
+  the ONE write (the habit window's Save), same rules as setHabitGoal;
+  it.days stays the CURRENT days (the released app reads only that).
+  Changes made before 1.1.6 have no history (the user's own 5 → 7 change
+  that reported this included). Tested: a Mon–Fri habit with a month of
+  ticks stays 100% / streak 25 after 5 → 7 through the real window, a past
+  Saturday isn't due (bar column scheduled 0), next Saturday is, changing
+  twice a day replaces today's entry, going back drops it.
   CURRENT VALUE (1.0, "when avg is turned on, the Overview card shows the
   avg and not the current input"): `trkNow(p,entries)` = the latest entry,
   or with the moving average on the latest 7-entry average (`trkAvgs`,

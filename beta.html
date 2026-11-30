@@ -2166,7 +2166,7 @@ function verName(v){return IS_BETA&&v===APP_VERSION?'Beta '+v:v;}
 // every beta push); when they're bundled into the next version, the beta of
 // it is "Beta 1.3" (BETA_BUILD 0) and then everyone gets 1.3. The released
 // app shows just its version.
-var BETA_BUILD=5;
+var BETA_BUILD=6;
 function buildName(){
   if(!IS_BETA)return APP_VERSION;
   if(!BETA_BUILD)return verName(APP_VERSION);
@@ -3545,7 +3545,8 @@ var CHANGELOG=[
     "The goal line on tracker charts is thinner and dark grey, without the \"Goal\" label",
     "Chart grid lines are a touch thinner and darker — as thin as the goal line",
     "Dragging a project, task or habit to the top of the screen scrolls the page up again (on an iPhone the spot for it was hidden behind the clock)",
-    "Fixed: moving a project or task straight after picking it up scrolled the whole page away"
+    "Fixed: moving a project or task straight after picking it up scrolled the whole page away",
+    "Fixed: changing a habit's days only counts from that day on — earlier days keep the days they had, so going from 5 to 7 days a week no longer lowers the score"
   ]}
 ];
 // ── THE SIMPLE UPDATE LOG ─────────────────────────────────────
@@ -4700,7 +4701,7 @@ function projCard(pid){
     var dsToday=pDate(0);
     var remaining=0;
     d.dailyItems.forEach(function(it){
-      if(habitPid(it)!==pid||it.days.indexOf(TI)===-1||!habitActive(it,dsToday))return;
+      if(habitPid(it)!==pid||!dueOn(it,dsToday,TI)||!habitActive(it,dsToday))return;
       var done=!!habitDayVal(it,dsToday);
       if(!done)remaining++;
     });
@@ -6991,7 +6992,7 @@ function habitConsistency(item,span){
   var completed=0,target=0,skipped=0;
   for(;dStr(d)<=todayS;d.setDate(d.getDate()+1)){
     var ds=dStr(d);
-    if(!habitCountsOn(item,ds)||days.indexOf(wIdx(d))===-1)continue;
+    if(!habitCountsOn(item,ds)||!dueOn(item,ds,wIdx(d)))continue;
     var v=habitDayVal(item,ds),done=!!v;
     if(ds===todayS&&!done)continue;
     target++;if(done){completed++;if(v==='skip')skipped++;}
@@ -7095,7 +7096,7 @@ function _sumDays(items,start,end){
     var ds=dStr(cur),future=ds>todayS;
     var wi=wIdx(cur);
     items.forEach(function(it){
-      if(it.days.indexOf(wi)!==-1&&habitCountsOn(it,ds)){
+      if(dueOn(it,ds,wi)&&habitCountsOn(it,ds)){
         s++;if(future)return;
         var v=habitDayVal(it,ds);if(v){c++;if(v==='skip')k++;}
       }
@@ -7174,7 +7175,7 @@ function trackerChartSource(pid,link){
     var c=0,s=0,k=0,real=0,skipDays=0,lim=0,low=false,cur=new Date(start.getFullYear(),start.getMonth(),start.getDate());
     for(;cur<=end;cur.setDate(cur.getDate()+1)){
       var ds=dStr(cur),v=byDay[ds];
-      var due=!!(link&&link.days&&link.days.indexOf(wIdx(cur))!==-1&&habitActive(link,ds));
+      var due=!!(link&&link.days&&dueOn(link,ds,wIdx(cur))&&habitActive(link,ds));
       var g=due?goalOn(link,ds):null,high=!!(g&&g.goal!=null&&!g.low);
       if(g&&g.goal!=null){if(g.low){low=true;lim+=g.goal;}else s+=g.goal;}
       if(due&&ds<=todayS&&dcv(ds,link.id)==='skip'){skipDays++;if(high){c+=g.goal;k+=g.goal;}continue;}
@@ -7459,7 +7460,7 @@ function habitStreaks(item){
   var best=0,run=0;
   for(var guard=0;dStr(d)<=todayS&&guard<800;guard++,d.setDate(d.getDate()+1)){
     var ds=dStr(d);
-    if(days.indexOf(wIdx(d))===-1||!habitCountsOn(item,ds))continue;
+    if(!dueOn(item,ds,wIdx(d))||!habitCountsOn(item,ds))continue;
     if(habitDayVal(item,ds)){run++;if(run>best)best=run;}
     else if(ds!==todayS)run=0;
   }
@@ -7480,7 +7481,7 @@ function perfectStreaks(){
   var best=0,run=0;
   for(var guard=0;dStr(d)<=todayS&&guard<800;guard++,d.setDate(d.getDate()+1)){
     var ds=dStr(d),wi=wIdx(d),due=0,done=0;
-    items.forEach(function(it){if(it.days.indexOf(wi)!==-1&&habitCountsOn(it,ds)){due++;if(habitDayVal(it,ds))done++;}});
+    items.forEach(function(it){if(dueOn(it,ds,wi)&&habitCountsOn(it,ds)){due++;if(habitDayVal(it,ds))done++;}});
     if(!due)continue;
     if(done===due){run++;if(run>best)best=run;}
     else if(ds!==todayS)run=0;
@@ -7715,7 +7716,7 @@ function buildPanels(){
   var h='';
   // A habit shows from the day it started counting: the day it was added,
   // or the day its statistics were reset — not before.
-  var items=DB.data.dailyItems.filter(function(it){return habitPid(it)===hpid&&it.days.indexOf(wi)!==-1&&habitActive(it,ds);});
+  var items=DB.data.dailyItems.filter(function(it){return habitPid(it)===hpid&&dueOn(it,ds,wi)&&habitActive(it,ds);});
   h+='<div class="caltitle">'+esc(habitsTitle(hpid))+'</div><div class="calsec" data-habits="1">';
   if(!items.length)h+='<div class="cal-none">No habits</div>';
   // Swipe right to skip that day — on any day, also a past one (sick,
@@ -7807,6 +7808,35 @@ function setHabitGoal(it,goal,low){
   if(!prev||prev.goal!==ng||!!prev.low!==nl)h.push({ds:ds,goal:ng,low:nl});
   if(ng==null){delete it.goal;delete it.goalLow;}
   else{it.goal=ng;if(nl)it.goalLow=true;else delete it.goalLow;}
+}
+// A habit's days can change too, and a day is judged by the days it had
+// THEN (going from 5 to 7 days a week today leaves last weekend not due):
+// it.daysHist = [{ds,days}], each the days from day ds on; a day before the
+// first entry uses the first. it.days stays the CURRENT days (that's all
+// older versions read). A habit without it.daysHist has had the same days
+// all along. Every "is it due on that day" check goes through dueOn.
+function daysOn(it,ds){
+  var h=it.daysHist;
+  if(!h||!h.length)return it.days||[];
+  var g=h[0];for(var i=1;i<h.length;i++){if(h[i].ds<=ds)g=h[i];else break;}
+  return g.days||[];
+}
+function dueOn(it,ds,wi){return daysOn(it,ds).indexOf(wi)!==-1;} // wi = that day's weekday, 0 = Monday
+// Sets the days from today on and records the change (like setHabitGoal):
+// the first change records the days the habit had until now, from the day
+// it was created; changed twice in a day, today's entry is replaced.
+function setHabitDays(it,days){
+  days=days.slice().sort();
+  var ds=pDate(0),key=function(a){return (a||[]).join(',');};
+  if(!it.daysHist||!it.daysHist.length){
+    if(key(it.days)===key(days))return;
+    it.daysHist=[{ds:habitCreatedDs(it),days:(it.days||[]).slice()}];
+  }
+  var h=it.daysHist;
+  if(h.length&&h[h.length-1].ds>=ds)h.pop();
+  var prev=h[h.length-1];
+  if(!prev||key(prev.days)!==key(days))h.push({ds:ds,days:days});
+  it.days=days;
 }
 // A goal ({goal,low}) is reached at or above it, or — "Aim for: Lower"
 // (e.g. losing weight) — at or below it
@@ -8093,7 +8123,7 @@ function renderToday(){
     ?'<div class="caltitle">Scheduled tasks</div><div class="calsec">'+onceToday.map(onceRow).join('')+'</div>':'';
   var vanish=DB.data.settings.todayHabitsDisappear;
   var all=DB.data.dailyItems.filter(function(it){
-    if(it.days.indexOf(wd)===-1||!habitActive(it,ds))return false;
+    if(!dueOn(it,ds,wd)||!habitActive(it,ds))return false;
     if(!vanish)return true;
     return !habitDayVal(it,ds);
   });
@@ -9189,7 +9219,7 @@ var DailyItemSheet={
         } else {
           setHabitGoal(it,this.readGoal(),this.goalLow); // past days keep the goal they had
         }
-        it.days=this.selectedDays.slice().sort();
+        setHabitDays(it,this.selectedDays); // past days keep the days they had
         if(this.movePid&&isHabitsProject(this.movePid))it.pid=this.movePid; // the Project row
         DB.save();
       }
