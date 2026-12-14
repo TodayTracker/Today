@@ -86,6 +86,7 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   1.1.11 (beta, 2026-12-14): version history starts at 1.0 (old Beta versions not listed).
   1.1.12 (beta, 2026-12-14): version history folds with a fade + arrow (like the day bar).
   1.1.13 (beta, 2026-12-14): the beta's version history leaves out the unreleased version.
+  1.1.14 (beta, 2026-12-14): Statistics' Habits / Deleted lists fold like Overview's categories.
 - NAME (4.3): the app is called "Today" on screen (manifest name/short_name,
   <title>, apple-mobile-web-app-title — the home-screen label is fixed when
   an icon is ADDED, so rename before people add it). Internal names keep
@@ -2555,6 +2556,18 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   click swallowed, nothing inline left; release during the fold → folded,
   not reopened, timers cleared; a plain tap still folds. Confirmed on the
   iPhone (2026-11-01, "good").
+  STATISTICS LISTS FOLD THE SAME WAY (1.1.14, "in stats make the habits and
+  deleted list einklapbar exactly like categories in overview"): the drawer
+  is now one function, `drawerFold(blk,grid,pg,below,fold)` (animFold =
+  Overview's call of it, unchanged in behaviour — re-tested: Work folds, Uni
+  16px under it, nothing left inline). The Habits widget holds two
+  `.st-blk[data-f=habits|deleted]` (title `.sl.st-hd` with FOLD_ICON's arrow
+  + `.st-body`), static markup filled by renderHabits (#stats-habits /
+  #stats-deleted; the Deleted block hides with no deleted habits). A tap on
+  a title = `Stats.fold(k)`, saved in `settings.statsFolded` (default [],
+  so Reset settings opens them). Spacing as before (8 title→card, 22
+  card→title), folded title→title 16 like Overview. applyWidgets' after-card
+  check looks into a first `.st-blk` for its title.
 - Overview projects drag ACROSS categories (4.22, "drag them anywhere you
   want into other categories"): ONE DragReorder on #overview-grid (wired
   once) with opts `{cross:true, zoneSel:'[data-cat]>.agrid', flipSel:

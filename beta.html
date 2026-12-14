@@ -1362,7 +1362,17 @@ html:not(#x) .card-list .ti:is(.dragging,.drag-landing),html:not(#x) .el-row:is(
    anything. Holding an open one folds it, then it moves whole (CatHold). */
 #overview-grid .shdr{display:flex;align-items:center;gap:5px;position:relative;cursor:pointer}
 #overview-grid .shdr::before{content:"";position:absolute;inset:-10px 0}
-.shdr .fold{display:flex;transition:transform .2s ease}
+.shdr .fold,.st-hd .fold{display:flex;transition:transform .2s ease}
+/* Statistics' Habits / Deleted lists fold like Overview's categories */
+#p-stats .st-blk{display:flow-root;position:relative}
+#p-stats .st-blk+.st-blk{margin-top:22px}
+#p-stats .st-blk.folded+.st-blk{margin-top:16px}
+html:not(#x) #p-stats .st-blk>.st-hd{margin:0;display:flex;align-items:center;gap:5px;position:relative;cursor:pointer}
+#p-stats .st-hd::before{content:"";position:absolute;inset:-10px 0}
+#p-stats .st-blk.folded>.st-hd .fold{transform:rotate(-90deg)}
+#p-stats .st-blk>.st-body{margin-top:8px}
+#p-stats .st-blk.folded>.st-body{display:none}
+#p-stats .st-blk.folded.folding>.st-body{display:block;position:absolute;left:0;right:0;margin-top:0;pointer-events:none}
 .cat-block.folded>.shdr .fold{transform:rotate(-90deg)}
 #overview-grid .cat-block{position:relative}
 /* Each category holds its own spacing (flow-root). The title's and grid's
@@ -1867,8 +1877,8 @@ try{if(sessionStorage.getItem('lifeos-boot'))document.documentElement.classList.
   </div>
 
   <div class="stat-w" data-w="habits">
-  <div class="sl">Habits</div>
-  <div id="stats-habits"></div>
+  <div class="st-blk" data-f="habits"><div class="sl st-hd" onclick="Stats.fold('habits')"><span>Habits</span><span class="fold"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></div><div class="st-body" id="stats-habits"></div></div>
+  <div class="st-blk" data-f="deleted" id="stats-deleted-blk"><div class="sl st-hd" onclick="Stats.fold('deleted')"><span>Deleted</span><span class="fold"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></div><div class="st-body" id="stats-deleted"></div></div>
   </div>
 
   <div class="opt-group" id="stats-none" style="display:none"><div class="cal-none">All widgets are turned off</div></div>
@@ -2187,7 +2197,7 @@ function verName(v){return IS_BETA&&v===APP_VERSION?'Beta '+v:v;}
 // every beta push); when they're bundled into the next version, the beta of
 // it is "Beta 1.3" (BETA_BUILD 0) and then everyone gets 1.3. The released
 // app shows just its version.
-var BETA_BUILD=13;
+var BETA_BUILD=14;
 function buildName(){
   if(!IS_BETA)return APP_VERSION;
   if(!BETA_BUILD)return verName(APP_VERSION);
@@ -3573,6 +3583,7 @@ var CHANGELOG=[
     "Fixed: on a fresh start the tab bar showed every tab for a moment, even turned-off ones like the Blocker",
     "Version history is folded: it fades out at the bottom, and an arrow opens the full history",
     "The beta's version history only lists released versions, not the coming one",
+    "Statistics: the Habits and Deleted lists fold with a tap on their title, like categories on Overview",
     "Version history starts at 1.0, the first official version — the old Beta versions before it aren't listed"
   ]}
 ];
@@ -3800,7 +3811,7 @@ var DEFAULT_SETTINGS={
   startTab:'today',hiddenTabs:['blocker'],holdToComplete:false,devMode:false,autoUpdate:true,language:'en',theme:'system',
   dayStartHour:3,todayHabitsDisappear:true,skipHabits:false,
   todayTaskCount:3,todayRefill:false,skipTasks:true,skipResetDaily:true,showWarRoom:true,
-  statsRange:'3m',sound:true,tasksView:'tasks',newTaskPos:'bottom',todayOrder:['tasks','calendar','habits'],overviewMinimal:false,advancedUpdates:false,statsHidden:['best','worst'],statsOrder:['score','chart','best','worst','perfect','habits'],keepDeletedHabits:true
+  statsRange:'3m',sound:true,tasksView:'tasks',newTaskPos:'bottom',todayOrder:['tasks','calendar','habits'],overviewMinimal:false,advancedUpdates:false,statsHidden:['best','worst'],statsFolded:[],statsOrder:['score','chart','best','worst','perfect','habits'],keepDeletedHabits:true
 };
 // A plain notice card at the top of the screen for the rare data problems
 // in DB.load / DB.save — tap it to dismiss.
@@ -4811,11 +4822,19 @@ function ovCatDrop(container){
 // main thread and stays in step — no per-frame JS, no layout per frame.
 var FOLD_MS=340,FOLD_CURVE='cubic-bezier(.32,.72,0,1)'; // iOS's sheet curve
 function animFold(blk,fold){
-  var g=document.getElementById('overview-grid'),grid=blk.querySelector(':scope>.agrid');
-  var pg=document.getElementById('p-overview'),st=pg.scrollTop;
-  var below=[].filter.call(g.querySelectorAll('.acard[data-pid],.cat-block>.shdr'),function(e){
-    return !blk.contains(e)&&(blk.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)&&e.getClientRects().length;
-  });
+  var g=document.getElementById('overview-grid');
+  drawerFold(blk,blk.querySelector(':scope>.agrid'),document.getElementById('p-overview'),[].filter.call(g.querySelectorAll('.acard[data-pid],.cat-block>.shdr'),function(e){
+    return !blk.contains(e)&&(blk.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING);
+  }),fold);
+}
+// The drawer itself, shared by Overview's categories and Statistics' Habits /
+// Deleted lists: blk gets .folded (+ .folding while closing, which keeps
+// `grid` drawn out of the flow at its old spot — CSS per page), `grid` is
+// uncovered / covered by clip-path, `below` (what comes after) slides by FLIP,
+// and pg's scroll is handled when the page gets shorter than its scroll.
+function drawerFold(blk,grid,pg,below,fold){
+  var st=pg.scrollTop;
+  below=below.filter(function(e){return e.getClientRects().length;});
   var before=below.map(function(e){return e.getBoundingClientRect().top;});
   var top=grid.offsetTop; // where the grid sits while open
   blk.classList.toggle('folded',fold);
@@ -4829,7 +4848,7 @@ function animFold(blk,fold){
   function clip(v){grid.style.clipPath=v;grid.style.webkitClipPath=v;}
   grid.style.transition='none';
   clip(fold?'inset(0 0 0 0)':'inset(0 0 100% 0)');grid.style.opacity=fold?'1':'0';
-  void g.offsetHeight;
+  void pg.offsetHeight;
   requestAnimationFrame(function(){
     var tr='transform '+FOLD_MS+'ms '+FOLD_CURVE;
     moved.forEach(function(e){e.style.transition=tr;e.style.transform='';});
@@ -7639,7 +7658,8 @@ var Stats={
     this.order().forEach(function(k){pg.insertBefore(pg.querySelector('.stat-w[data-w="'+k+'"]'),none);});
     pg.querySelectorAll('.stat-w').forEach(function(el){
       var on=self.shown(el.getAttribute('data-w'));el.classList.toggle('off',!on);
-      el.classList.toggle('after-card',on&&any&&!el.firstElementChild.classList.contains('sl'));
+      var f=el.firstElementChild;if(f.classList.contains('st-blk'))f=f.firstElementChild;
+      el.classList.toggle('after-card',on&&any&&!f.classList.contains('sl'));
       any=any||on;
     });
     none.style.display=any?'none':'';
@@ -7673,9 +7693,13 @@ var Stats={
         +'<span class="sh-pct">'+(s.target?s.pct+'%':'–')+'</span>'
         +'<span style="display:inline-flex;transform:rotate(-90deg);margin-left:-2px">'+ICON_CHEVRON+'</span></div>';
     }).join(''):'<div class="cal-none">No habits yet.</div>')+'</div>';
-    var ended=statsHabits().filter(function(it){return it.ended;});
+    var ended=statsHabits().filter(function(it){return it.ended;}),fd=DB.data.settings.statsFolded||[];
+    document.getElementById('stats-habits').innerHTML=h;
+    document.querySelectorAll('#p-stats .st-blk').forEach(function(b){b.classList.toggle('folded',fd.indexOf(b.getAttribute('data-f'))!==-1);});
+    document.getElementById('stats-deleted-blk').style.display=ended.length?'':'none';
+    h='';
     if(ended.length){
-      h+='<div class="sl">Deleted</div><div class="opt-group">'+ended.map(function(it){
+      h+='<div class="opt-group">'+ended.map(function(it){
         var s=habitConsistency(it,'all'),last=new Date(it.ended+'T12:00:00');last.setDate(last.getDate()-1);
         return '<div class="opt-row sh-ended"><div class="opt-text"><div class="opt-title">'+esc(it.name||habitName(it))+'</div>'
           +'<div class="sh-sub">'+fmt(habitCreatedDs(it))+' – '+fmt(dStr(last))+'</div></div>'
@@ -7683,7 +7707,21 @@ var Stats={
           +'<button class="sh-x" onclick="Stats.dropEnded(\''+it.id+'\')" aria-label="Remove">'+SH_X+'</button></div>';
       }).join('')+'</div>';
     }
-    document.getElementById('stats-habits').innerHTML=h;
+    document.getElementById('stats-deleted').innerHTML=h;
+  },
+  // A tap on the Habits / Deleted title folds or opens that list, like a
+  // category on Overview (the same drawer, drawerFold); kept in
+  // settings.statsFolded.
+  fold:function(k){
+    var blk=document.querySelector('#p-stats .st-blk[data-f="'+k+'"]');if(blk&&blk._folding)return;
+    var st=DB.data.settings,a=st.statsFolded=(st.statsFolded||[]).slice(),i=a.indexOf(k);
+    if(i<0)a.push(k);else a.splice(i,1);DB.save();
+    if(!blk)return;
+    var pg=document.getElementById('p-stats'),w=blk.closest('.stat-w');
+    var below=[].filter.call(pg.querySelectorAll('.st-blk,.stat-w'),function(e){
+      return e!==w&&!e.contains(blk)&&!blk.contains(e)&&(blk.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)&&!(e.classList.contains('st-blk')&&e.closest('.stat-w')!==w);
+    });
+    drawerFold(blk,blk.querySelector(':scope>.st-body'),pg,below,i<0);
   },
   dropEnded:function(id){
     var it=(DB.data.endedHabits||[]).find(function(x){return x.id===id;});if(!it)return;
