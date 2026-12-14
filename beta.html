@@ -2179,7 +2179,7 @@ function verName(v){return IS_BETA&&v===APP_VERSION?'Beta '+v:v;}
 // every beta push); when they're bundled into the next version, the beta of
 // it is "Beta 1.3" (BETA_BUILD 0) and then everyone gets 1.3. The released
 // app shows just its version.
-var BETA_BUILD=9;
+var BETA_BUILD=10;
 function buildName(){
   if(!IS_BETA)return APP_VERSION;
   if(!BETA_BUILD)return verName(APP_VERSION);
@@ -3562,7 +3562,8 @@ var CHANGELOG=[
     "Fixed: changing a habit's days only counts from that day on — earlier days keep the days they had, so going from 5 to 7 days a week no longer lowers the score",
     "Fixed: section titles (like Tasks or a Habits project's name) could suddenly show much bigger than they should — the iPhone's automatic text enlarging is turned off",
     "Fixed: after Check for updates the update screen could come back again and again — the last-resort update now runs at most once per version, and the phone's stored copy of the update file is refreshed first",
-    "Fixed: on a fresh start the tab bar showed every tab for a moment, even turned-off ones like the Blocker"
+    "Fixed: on a fresh start the tab bar showed every tab for a moment, even turned-off ones like the Blocker",
+    "Version history shows only the latest three updates, with Show full history for the rest"
   ]}
 ];
 // ── THE SIMPLE UPDATE LOG ─────────────────────────────────────
@@ -4450,7 +4451,7 @@ var I18N=(function(){
     '1 event added as a scheduled task.':'1 Termin als geplante Aufgabe hinzugefügt.',
     "This file couldn't be read — pick a calendar file (.ics) or Google Calendar's export (.zip).":"Diese Datei konnte nicht gelesen werden — wähle eine Kalenderdatei (.ics) oder den Export von Google Kalender (.zip).",
     "No upcoming events in this file — past and repeating events aren't imported.":"Keine kommenden Termine in dieser Datei — vergangene und wiederkehrende Termine werden nicht übernommen.",
-    'Version history':'Versionsverlauf','Advanced update info':'Erweiterte Update-Infos','Bug fixes':'Fehlerbehebungen','Design fixes':'Design-Korrekturen','Design and bug fixes':'Design-Korrekturen und Fehlerbehebungen',"What's new":'Neuigkeiten','Got it':'Verstanden','General':'Allgemein','Data':'Daten',
+    'Version history':'Versionsverlauf','Show full history':'Ganzen Verlauf anzeigen','Show less':'Weniger anzeigen','Advanced update info':'Erweiterte Update-Infos','Bug fixes':'Fehlerbehebungen','Design fixes':'Design-Korrekturen','Design and bug fixes':'Design-Korrekturen und Fehlerbehebungen',"What's new":'Neuigkeiten','Got it':'Verstanden','General':'Allgemein','Data':'Daten',
     // headers
     '📆 Daily':'📆 Täglich','📅 One-time':'📅 Einmalig','One-time tasks':'Einmalige Aufgaben','One-time':'Einmalig',
     'Consistency score':'Konsistenz-Wert','Scheduled tasks':'Geplante Aufgaben','Scheduled task':'Geplante Aufgabe','Scheduled':'Geplant','No scheduled tasks yet.':'Noch keine geplanten Aufgaben.','Files':'Dateien','Attach a file':'Datei anhängen','Restore the task first.':'Stell zuerst die Aufgabe wieder her.','This file is still loading — try again in a moment.':'Diese Datei lädt noch — versuch es gleich nochmal.',"This file isn't on this phone any more.":'Diese Datei ist nicht mehr auf diesem Handy.','Last 3 months':'Letzte 3 Monate','Last month':'Letzter Monat','Last week':'Letzte Woche','done':'erledigt','skipped':'übersprungen','since':'seit','logged':'erfasst','Average':'Schnitt','7-day average':'7-Tage-Schnitt','a day':'pro Tag','a week':'pro Woche','a month':'pro Monat','Average of the days shown':'Schnitt der gezeigten Tage','Average of the weeks shown':'Schnitt der gezeigten Wochen','Average of the months shown':'Schnitt der gezeigten Monate','Of the days shown':'Von den gezeigten Tagen','Of the weeks shown':'Von den gezeigten Wochen','Of the months shown':'Von den gezeigten Monaten','Time range':'Zeitraum','All time':'Gesamte Zeit','3 months':'3 Monate','1 month':'1 Monat','1 week':'1 Woche','Best score':'Bester Wert','Widgets':'Widgets','Chart':'Diagramm','Replace':'Ersetzen','Loading backup':'Backup wird geladen',"This file isn't a backup from this app — pick a file made with Export.":'Diese Datei ist kein Backup aus dieser App — wähle eine Datei, die mit Exportieren erstellt wurde.','Done tasks':'Erledigte Aufgaben','Share':'Teilen','Bar chart':'Balkendiagramm','Perfect streak':'Perfekte Serie','days in a row with every habit done':'Tage in Folge mit allen Gewohnheiten erledigt','All widgets are turned off':'Alle Widgets sind ausgeschaltet','Worst score':'Schlechtester Wert','Consistency':'Konsistenz',
@@ -5755,14 +5756,20 @@ function renderAppPage(){
 // while developer mode is on — everyone else gets the simple log.
 function advancedLog(){var st=DB.data.settings;return !!(st.devMode&&st.advancedUpdates);}
 // Version history: every detailed CHANGELOG note (advancedLog()), or the
-// simple log (USER_LOG via simpleHistory) everyone else gets.
+// simple log (USER_LOG via simpleHistory) everyone else gets. Folded by
+// default: only the latest AppHist.N entries, then a blue "Show full
+// history" row (folded again each time the App page opens).
+var AppHist={open:false,N:3,toggle:function(){this.open=!this.open;renderAppHistory();}};
 function renderAppHistory(){
   var head=function(v){return '<div style="margin-bottom:18px"><div style="font-weight:700;font-size:15px;margin-bottom:6px">'+esc(verName(v))+'</div>';};
   var bullets=function(a){return a.map(function(n){return '<div class="wn-item">• '+esc(n)+'</div>';}).join('');};
   var h=advancedLog()
     ?CHANGELOG.slice().reverse().map(function(e){return head(e.v)+bullets(e.notes)+'</div>';})
     :simpleHistory().map(function(r){return head(r.v)+(r.lines?bullets(r.lines):'<div class="wn-item wn-fix">'+r.fix+'</div>')+'</div>';});
-  document.getElementById('app-history').innerHTML='<div class="calsec" style="padding:14px 15.5px 2px">'+h.join('')+'</div>';
+  var more=h.length>AppHist.N
+    ?'<div class="opt-group"><div class="opt-row btn-row" onclick="AppHist.toggle()"><div class="opt-text"><div class="opt-title">'+(AppHist.open?'Show less':'Show full history')+'</div></div></div></div>':'';
+  if(!AppHist.open)h=h.slice(0,AppHist.N);
+  document.getElementById('app-history').innerHTML='<div class="calsec" style="padding:14px 15.5px 2px">'+h.join('')+'</div>'+more;
 }
 // General page: which tab to open on + hold to complete, then the footer menu
 // Menu > General > Developer mode: on only with the access code
@@ -6530,7 +6537,7 @@ function _renderPage(id){
   if(id==='todaylayout')renderTodayLayout();
   if(id==='dev')renderDevPage();
   if(id==='appearance')renderAppearance();
-  if(id==='app')renderAppPage();
+  if(id==='app'){AppHist.open=false;renderAppPage();renderAppHistory();}
   if(['settoday','setoverview','settasks','setstats'].indexOf(id)!==-1)renderSettings();
   if(id==='general')renderGeneral();
   if(id==='settings')renderSettings();
