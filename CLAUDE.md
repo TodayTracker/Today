@@ -83,6 +83,7 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   1.1.8 (beta, 2026-12-14): update screen can't loop (hard update once per version, sw.js refreshed).
   1.1.9 (beta, 2026-12-14): turned-off tabs hidden from the tab bar's first frame.
   1.1.10 (beta, 2026-12-14): version history folded to the latest 3, Show full history.
+  1.1.11 (beta, 2026-12-14): version history starts at 1.0 (old Beta versions not listed).
 - NAME (4.3): the app is called "Today" on screen (manifest name/short_name,
   <title>, apple-mobile-web-app-title — the home-screen label is fixed when
   an icon is ADDED, so rename before people add it). Internal names keep
@@ -1263,7 +1264,12 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   the latest `AppHist.N` (3) entries of whichever log is shown, then a
   separate card with a blue `.btn-row` "Show full history" / "Show less"
   (`AppHist.toggle`); folded again every time the App page opens
-  (_renderPage('app')). NO DESIGN LINES on the list,
+  (_renderPage('app')). Since 1.1.11 the list STARTS AT 1.0 ("remove the
+  old beta version so we don't confuse the two… start at the first
+  official release"): `historyLog()` = CHANGELOG from '1.0' on, used by
+  both views; the old "Beta x.y" entries stay in CHANGELOG/USER_LOG (What's
+  New looks versions up by name) but aren't listed. With only 1.0–1.2 the
+  Show full history row doesn't appear yet (≤3 entries). NO DESIGN LINES on the list,
   not even big ones (1.0, "no we dont want any design changes on the list"
   — "New app icon", "New look for the tab bar", "New look for the charts"
   were taken off the 1.0 list; before, a big visible change could still get
