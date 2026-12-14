@@ -82,6 +82,7 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   1.1.7 (beta, 2026-12-14): iOS text autosizing off (section titles came out huge once).
   1.1.8 (beta, 2026-12-14): update screen can't loop (hard update once per version, sw.js refreshed).
   1.1.9 (beta, 2026-12-14): turned-off tabs hidden from the tab bar's first frame.
+  1.1.10 (beta, 2026-12-14): version history folded to the latest 3, Show full history.
 - NAME (4.3): the app is called "Today" on screen (manifest name/short_name,
   <title>, apple-mobile-web-app-title — the home-screen label is fixed when
   an icon is ADDED, so rename before people add it). Internal names keep
@@ -1256,7 +1257,13 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   the switch redraws only the history (`renderAppHistory`), not the card.
   What counts as a feature: something the user can newly DO or see (a new
   setting, gesture, page, tab); renames, restyles, moves and spacing are
-  design; anything that was broken is bug. NO DESIGN LINES on the list,
+  design; anything that was broken is bug. VERSION HISTORY FOLDED (1.1.10,
+  "make the version history einklapp und ausklappbar, standard
+  eingeklappt… not a meter long tab… click more"): Menu → App shows only
+  the latest `AppHist.N` (3) entries of whichever log is shown, then a
+  separate card with a blue `.btn-row` "Show full history" / "Show less"
+  (`AppHist.toggle`); folded again every time the App page opens
+  (_renderPage('app')). NO DESIGN LINES on the list,
   not even big ones (1.0, "no we dont want any design changes on the list"
   — "New app icon", "New look for the tab bar", "New look for the charts"
   were taken off the 1.0 list; before, a big visible change could still get
