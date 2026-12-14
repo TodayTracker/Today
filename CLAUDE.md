@@ -84,6 +84,7 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   1.1.9 (beta, 2026-12-14): turned-off tabs hidden from the tab bar's first frame.
   1.1.10 (beta, 2026-12-14): version history folded to the latest 3, Show full history.
   1.1.11 (beta, 2026-12-14): version history starts at 1.0 (old Beta versions not listed).
+  1.1.12 (beta, 2026-12-14): version history folds with a fade + arrow (like the day bar).
 - NAME (4.3): the app is called "Today" on screen (manifest name/short_name,
   <title>, apple-mobile-web-app-title — the home-screen label is fixed when
   an icon is ADDED, so rename before people add it). Internal names keep
@@ -1260,16 +1261,23 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   setting, gesture, page, tab); renames, restyles, moves and spacing are
   design; anything that was broken is bug. VERSION HISTORY FOLDED (1.1.10,
   "make the version history einklapp und ausklappbar, standard
-  eingeklappt… not a meter long tab… click more"): Menu → App shows only
-  the latest `AppHist.N` (3) entries of whichever log is shown, then a
-  separate card with a blue `.btn-row` "Show full history" / "Show less"
-  (`AppHist.toggle`); folded again every time the App page opens
+  eingeklappt… not a meter long tab… click more"): Menu → App's history
+  card is folded to its first `AppHist.H` (220) px — since 1.1.12 "an arrow
+  and a fade like we have in habit projects" (1.1.10 had the latest 3
+  entries + a blue "Show full history" row): `.hist-body` fades out at the
+  bottom (mask, `--hf` 84px, an @property so it animates), and a bare 20px
+  chevron `.hist-more` (the day bar arrow's look, in TAPPABLE) under it
+  opens it — max-height glides (`AppHist.toggle`), the arrow turns up, tap
+  again folds. `AppHist.check()` drops the fold + arrow when the history is
+  only up to 40px taller than that (retries by frame while the page is
+  hidden: scrollHeight 0). Folded again every time the App page opens
   (_renderPage('app')). Since 1.1.11 the list STARTS AT 1.0 ("remove the
   old beta version so we don't confuse the two… start at the first
   official release"): `historyLog()` = CHANGELOG from '1.0' on, used by
   both views; the old "Beta x.y" entries stay in CHANGELOG/USER_LOG (What's
   New looks versions up by name) but aren't listed. With only 1.0–1.2 the
-  Show full history row doesn't appear yet (≤3 entries). NO DESIGN LINES on the list,
+  1.1.11 alone showed no Show full history row (≤3 entries); the fade
+  of 1.1.12 folds by height, so it shows now. NO DESIGN LINES on the list,
   not even big ones (1.0, "no we dont want any design changes on the list"
   — "New app icon", "New look for the tab bar", "New look for the charts"
   were taken off the 1.0 list; before, a big visible change could still get

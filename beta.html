@@ -587,6 +587,14 @@ html:not(#x) .acard,html:not(#x) .ti,html:not(#x) .wri,html:not(#x) .calsec,html
 .day-jump.r{right:4px}.day-jump.l{left:4px}.day-jump.l svg{transform:rotate(180deg)}
 .day-jump.on{opacity:1;pointer-events:auto;transform:none}
 .day-jump.on:active{transform:scale(.9);transition-duration:.1s}
+@property --hf{syntax:'<length>';inherits:true;initial-value:0px}
+.hist-body{overflow:hidden;--hf:0px;transition:--hf .3s ease;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - var(--hf)),transparent 100%);mask-image:linear-gradient(to bottom,#000 calc(100% - var(--hf)),transparent 100%)}
+.hist-card.fold:not(.open) .hist-body{max-height:220px;--hf:84px}
+.hist-more{display:none;width:44px;height:34px;margin:0 auto 6px;padding:0;border:none;background:none;color:var(--ink);align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s ease}
+.hist-card.fold .hist-more{display:flex}
+.hist-more svg{transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.hist-card.open .hist-more svg{transform:rotate(180deg)}
+.hist-more:active{transform:scale(.9);transition-duration:.1s}
 .wdays-track{position:relative;flex:none;height:52px}
 .wdays-track>.dpill{position:absolute;top:0;width:46px;height:52px}
 .hh-sub{font-size:13px;font-weight:500;color:#999;margin-top:4px;line-height:17px} /* whole px: cards below start on whole pixels */
@@ -2179,7 +2187,7 @@ function verName(v){return IS_BETA&&v===APP_VERSION?'Beta '+v:v;}
 // every beta push); when they're bundled into the next version, the beta of
 // it is "Beta 1.3" (BETA_BUILD 0) and then everyone gets 1.3. The released
 // app shows just its version.
-var BETA_BUILD=11;
+var BETA_BUILD=12;
 function buildName(){
   if(!IS_BETA)return APP_VERSION;
   if(!BETA_BUILD)return verName(APP_VERSION);
@@ -3563,7 +3571,7 @@ var CHANGELOG=[
     "Fixed: section titles (like Tasks or a Habits project's name) could suddenly show much bigger than they should — the iPhone's automatic text enlarging is turned off",
     "Fixed: after Check for updates the update screen could come back again and again — the last-resort update now runs at most once per version, and the phone's stored copy of the update file is refreshed first",
     "Fixed: on a fresh start the tab bar showed every tab for a moment, even turned-off ones like the Blocker",
-    "Version history shows only the latest three updates, with Show full history for the rest",
+    "Version history is folded: it fades out at the bottom, and an arrow opens the full history",
     "Version history starts at 1.0, the first official version — the old Beta versions before it aren't listed"
   ]}
 ];
@@ -4457,7 +4465,7 @@ var I18N=(function(){
     '1 event added as a scheduled task.':'1 Termin als geplante Aufgabe hinzugefügt.',
     "This file couldn't be read — pick a calendar file (.ics) or Google Calendar's export (.zip).":"Diese Datei konnte nicht gelesen werden — wähle eine Kalenderdatei (.ics) oder den Export von Google Kalender (.zip).",
     "No upcoming events in this file — past and repeating events aren't imported.":"Keine kommenden Termine in dieser Datei — vergangene und wiederkehrende Termine werden nicht übernommen.",
-    'Version history':'Versionsverlauf','Show full history':'Ganzen Verlauf anzeigen','Show less':'Weniger anzeigen','Advanced update info':'Erweiterte Update-Infos','Bug fixes':'Fehlerbehebungen','Design fixes':'Design-Korrekturen','Design and bug fixes':'Design-Korrekturen und Fehlerbehebungen',"What's new":'Neuigkeiten','Got it':'Verstanden','General':'Allgemein','Data':'Daten',
+    'Version history':'Versionsverlauf','Advanced update info':'Erweiterte Update-Infos','Bug fixes':'Fehlerbehebungen','Design fixes':'Design-Korrekturen','Design and bug fixes':'Design-Korrekturen und Fehlerbehebungen',"What's new":'Neuigkeiten','Got it':'Verstanden','General':'Allgemein','Data':'Daten',
     // headers
     '📆 Daily':'📆 Täglich','📅 One-time':'📅 Einmalig','One-time tasks':'Einmalige Aufgaben','One-time':'Einmalig',
     'Consistency score':'Konsistenz-Wert','Scheduled tasks':'Geplante Aufgaben','Scheduled task':'Geplante Aufgabe','Scheduled':'Geplant','No scheduled tasks yet.':'Noch keine geplanten Aufgaben.','Files':'Dateien','Attach a file':'Datei anhängen','Restore the task first.':'Stell zuerst die Aufgabe wieder her.','This file is still loading — try again in a moment.':'Diese Datei lädt noch — versuch es gleich nochmal.',"This file isn't on this phone any more.":'Diese Datei ist nicht mehr auf diesem Handy.','Last 3 months':'Letzte 3 Monate','Last month':'Letzter Monat','Last week':'Letzte Woche','done':'erledigt','skipped':'übersprungen','since':'seit','logged':'erfasst','Average':'Schnitt','7-day average':'7-Tage-Schnitt','a day':'pro Tag','a week':'pro Woche','a month':'pro Monat','Average of the days shown':'Schnitt der gezeigten Tage','Average of the weeks shown':'Schnitt der gezeigten Wochen','Average of the months shown':'Schnitt der gezeigten Monate','Of the days shown':'Von den gezeigten Tagen','Of the weeks shown':'Von den gezeigten Wochen','Of the months shown':'Von den gezeigten Monaten','Time range':'Zeitraum','All time':'Gesamte Zeit','3 months':'3 Monate','1 month':'1 Monat','1 week':'1 Woche','Best score':'Bester Wert','Widgets':'Widgets','Chart':'Diagramm','Replace':'Ersetzen','Loading backup':'Backup wird geladen',"This file isn't a backup from this app — pick a file made with Export.":'Diese Datei ist kein Backup aus dieser App — wähle eine Datei, die mit Exportieren erstellt wurde.','Done tasks':'Erledigte Aufgaben','Share':'Teilen','Bar chart':'Balkendiagramm','Perfect streak':'Perfekte Serie','days in a row with every habit done':'Tage in Folge mit allen Gewohnheiten erledigt','All widgets are turned off':'Alle Widgets sind ausgeschaltet','Worst score':'Schlechtester Wert','Consistency':'Konsistenz',
@@ -5763,19 +5771,36 @@ function renderAppPage(){
 function advancedLog(){var st=DB.data.settings;return !!(st.devMode&&st.advancedUpdates);}
 // Version history: every detailed CHANGELOG note (advancedLog()), or the
 // simple log (USER_LOG via simpleHistory) everyone else gets. Folded by
-// default: only the latest AppHist.N entries, then a blue "Show full
-// history" row (folded again each time the App page opens).
-var AppHist={open:false,N:3,toggle:function(){this.open=!this.open;renderAppHistory();}};
+// default like the Habits day bar's ends: the card shows its first AppHist.H
+// px, the text fades out at the bottom, and a bare arrow under it opens the
+// rest (turned up = fold again). Folded again each time the App page opens.
+// A history shorter than that has no arrow.
+var AppHist={open:false,H:220,
+  toggle:function(){
+    var card=document.querySelector('#app-history .hist-card'),b=card&&card.querySelector('.hist-body');
+    this.open=!this.open;if(!b)return renderAppHistory();
+    var from=b.offsetHeight;card.classList.toggle('open',this.open);
+    var to=this.open?b.scrollHeight:this.H;
+    b.style.transition='none';b.style.maxHeight=from+'px';b.offsetHeight;
+    b.style.transition='max-height .38s cubic-bezier(.32,.72,0,1),--hf .3s ease';b.style.maxHeight=to+'px';
+    clearTimeout(this._t);this._t=setTimeout(function(){b.style.transition='';b.style.maxHeight='';},420);
+  },
+  // only fold what's taller than the folded card (+40 so it never hides just a line)
+  check:function(n){
+    var card=document.querySelector('#app-history .hist-card');if(!card)return;
+    var h=card.querySelector('.hist-body').scrollHeight,self=this;
+    if(!h){if((n||0)<20)requestAnimationFrame(function(){self.check((n||0)+1);});return;}
+    card.classList.toggle('fold',h>this.H+40);
+  }};
 function renderAppHistory(){
   var head=function(v){return '<div style="margin-bottom:18px"><div style="font-weight:700;font-size:15px;margin-bottom:6px">'+esc(verName(v))+'</div>';};
   var bullets=function(a){return a.map(function(n){return '<div class="wn-item">• '+esc(n)+'</div>';}).join('');};
   var h=advancedLog()
     ?historyLog().reverse().map(function(e){return head(e.v)+bullets(e.notes)+'</div>';})
     :simpleHistory().map(function(r){return head(r.v)+(r.lines?bullets(r.lines):'<div class="wn-item wn-fix">'+r.fix+'</div>')+'</div>';});
-  var more=h.length>AppHist.N
-    ?'<div class="opt-group"><div class="opt-row btn-row" onclick="AppHist.toggle()"><div class="opt-text"><div class="opt-title">'+(AppHist.open?'Show less':'Show full history')+'</div></div></div></div>':'';
-  if(!AppHist.open)h=h.slice(0,AppHist.N);
-  document.getElementById('app-history').innerHTML='<div class="calsec" style="padding:14px 15.5px 2px">'+h.join('')+'</div>'+more;
+  document.getElementById('app-history').innerHTML='<div class="calsec hist-card fold'+(AppHist.open?' open':'')+'" style="padding:14px 15.5px 2px"><div class="hist-body">'+h.join('')+'</div>'
+    +'<button class="hist-more" onclick="AppHist.toggle()" aria-label="Full history"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button></div>';
+  AppHist.check();
 }
 // General page: which tab to open on + hold to complete, then the footer menu
 // Menu > General > Developer mode: on only with the access code
@@ -6543,7 +6568,7 @@ function _renderPage(id){
   if(id==='todaylayout')renderTodayLayout();
   if(id==='dev')renderDevPage();
   if(id==='appearance')renderAppearance();
-  if(id==='app'){AppHist.open=false;renderAppPage();renderAppHistory();}
+  if(id==='app'){AppHist.open=false;renderAppPage();}
   if(['settoday','setoverview','settasks','setstats'].indexOf(id)!==-1)renderSettings();
   if(id==='general')renderGeneral();
   if(id==='settings')renderSettings();
@@ -11090,7 +11115,7 @@ window.addEventListener('scroll',function(){_lastScrollAt=Date.now();},{passive:
 (function(){
   var TAPPABLE='.tab-item,.fab,.hdr-add,.menu-btn,.menu-item,.acard,.opt-row,'
     +'.back,.edit-proj-btn,.hh-btn,.hh-title-btn,.addbtn,.el-btn,.type-btn,'
-    +'.cat-choice,.dpill,.day-jump,.tday-date,.sheet-save,.sh-save,.sh-x';
+    +'.cat-choice,.dpill,.day-jump,.hist-more,.tday-date,.sheet-save,.sh-save,.sh-x';
   var sx=0,sy=0,moved=false,target=null;
   document.addEventListener('touchstart',function(e){
     // A toggle switch inside a TAPPABLE row (e.g. an .opt-row that's just
