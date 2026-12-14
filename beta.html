@@ -12,7 +12,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32-v2.png">
 <link rel="manifest" href="manifest.json">
 <style>
-html{scroll-behavior:auto;background:#f3f4f6;overscroll-behavior:none}
+/* iOS may enlarge small text by itself (text autosizing, e.g. after the phone was turned sideways): the 11px section titles came out huge once. Text stays the size the CSS says. */
+html{scroll-behavior:auto;background:#f3f4f6;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(prefers-color-scheme:dark){html{background:#1f2937;color-scheme:dark}}
 html[data-theme="dark"]{background:#1f2937;color-scheme:dark}
 html[data-theme="light"]{background:#f3f4f6;color-scheme:light}
@@ -2166,7 +2167,7 @@ function verName(v){return IS_BETA&&v===APP_VERSION?'Beta '+v:v;}
 // every beta push); when they're bundled into the next version, the beta of
 // it is "Beta 1.3" (BETA_BUILD 0) and then everyone gets 1.3. The released
 // app shows just its version.
-var BETA_BUILD=6;
+var BETA_BUILD=7;
 function buildName(){
   if(!IS_BETA)return APP_VERSION;
   if(!BETA_BUILD)return verName(APP_VERSION);
@@ -3546,7 +3547,8 @@ var CHANGELOG=[
     "Chart grid lines are a touch thinner and darker — as thin as the goal line",
     "Dragging a project, task or habit to the top of the screen scrolls the page up again (on an iPhone the spot for it was hidden behind the clock)",
     "Fixed: moving a project or task straight after picking it up scrolled the whole page away",
-    "Fixed: changing a habit's days only counts from that day on — earlier days keep the days they had, so going from 5 to 7 days a week no longer lowers the score"
+    "Fixed: changing a habit's days only counts from that day on — earlier days keep the days they had, so going from 5 to 7 days a week no longer lowers the score",
+    "Fixed: section titles (like Tasks or a Habits project's name) could suddenly show much bigger than they should — the iPhone's automatic text enlarging is turned off"
   ]}
 ];
 // ── THE SIMPLE UPDATE LOG ─────────────────────────────────────

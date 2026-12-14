@@ -79,6 +79,7 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   1.1.4 (beta, 2026-11-26): grid lines thinner/darker, goal line dark grey, all one thickness.
   1.1.5 (beta, 2026-11-27): dragging + scrolling fixed (keepStill, top edge zone).
   1.1.6 (beta, 2026-11-30): habit days history (5 → 7 days no longer lowers the past).
+  1.1.7 (beta, 2026-12-14): iOS text autosizing off (section titles came out huge once).
 - NAME (4.3): the app is called "Today" on screen (manifest name/short_name,
   <title>, apple-mobile-web-app-title — the home-screen label is fixed when
   an icon is ADDED, so rename before people add it). Internal names keep
@@ -2822,6 +2823,15 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   `DB.load()`.
 
 ## Known gotchas
+- iOS TEXT AUTOSIZING (1.1.7, a phone screenshot from 27 Nov with Today's
+  section titles — 11px uppercase `.caltitle`/`.sl` — drawn at about body
+  size, "i've had these huge titles once"): nothing in the CSS changes their
+  size; iOS enlarges small text by itself (text-size-adjust:auto, typically
+  after the phone was turned sideways), and the smallest text gets the
+  biggest boost. `html` now has `-webkit-text-size-adjust:100%;
+  text-size-adjust:100%`. The preview (desktop Chrome) never autosizes, so
+  this can't be reproduced here; if big titles come back, ask what was done
+  just before (rotation, a window, a keyboard) before guessing.
 - A past UI change caused cascading breakage across the app — before large
   structural changes to shared components (nav, panels, layout containers),
   flag the blast radius and confirm before proceeding rather than assuming
