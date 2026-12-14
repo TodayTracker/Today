@@ -85,6 +85,7 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   1.1.10 (beta, 2026-12-14): version history folded to the latest 3, Show full history.
   1.1.11 (beta, 2026-12-14): version history starts at 1.0 (old Beta versions not listed).
   1.1.12 (beta, 2026-12-14): version history folds with a fade + arrow (like the day bar).
+  1.1.13 (beta, 2026-12-14): the beta's version history leaves out the unreleased version.
 - NAME (4.3): the app is called "Today" on screen (manifest name/short_name,
   <title>, apple-mobile-web-app-title — the home-screen label is fixed when
   an icon is ADDED, so rename before people add it). Internal names keep
@@ -1275,8 +1276,13 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   old beta version so we don't confuse the two… start at the first
   official release"): `historyLog()` = CHANGELOG from '1.0' on, used by
   both views; the old "Beta x.y" entries stay in CHANGELOG/USER_LOG (What's
-  New looks versions up by name) but aren't listed. With only 1.0–1.2 the
-  1.1.11 alone showed no Show full history row (≤3 entries); the fade
+  New looks versions up by name) but aren't listed. Since 1.1.13 a SMALL
+  BETA (IS_BETA && BETA_BUILD > 0) also leaves out APP_VERSION, the version
+  it's building toward ("it doesnt make sense to already have the next
+  version in the list thats not even released yet" — the beta showed
+  "1.1 – 1.2" next to Version 1.1.12): the list ends at the released
+  version, like buildName's base. BETA_BUILD 0 (= right after a full
+  release) lists it again. 1.1.11 alone showed no Show full history row (≤3 entries); the fade
   of 1.1.12 folds by height, so it shows now. NO DESIGN LINES on the list,
   not even big ones (1.0, "no we dont want any design changes on the list"
   — "New app icon", "New look for the tab bar", "New look for the charts"
