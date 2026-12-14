@@ -2167,7 +2167,7 @@ function verName(v){return IS_BETA&&v===APP_VERSION?'Beta '+v:v;}
 // every beta push); when they're bundled into the next version, the beta of
 // it is "Beta 1.3" (BETA_BUILD 0) and then everyone gets 1.3. The released
 // app shows just its version.
-var BETA_BUILD=7;
+var BETA_BUILD=8;
 function buildName(){
   if(!IS_BETA)return APP_VERSION;
   if(!BETA_BUILD)return verName(APP_VERSION);
@@ -3548,7 +3548,8 @@ var CHANGELOG=[
     "Dragging a project, task or habit to the top of the screen scrolls the page up again (on an iPhone the spot for it was hidden behind the clock)",
     "Fixed: moving a project or task straight after picking it up scrolled the whole page away",
     "Fixed: changing a habit's days only counts from that day on — earlier days keep the days they had, so going from 5 to 7 days a week no longer lowers the score",
-    "Fixed: section titles (like Tasks or a Habits project's name) could suddenly show much bigger than they should — the iPhone's automatic text enlarging is turned off"
+    "Fixed: section titles (like Tasks or a Habits project's name) could suddenly show much bigger than they should — the iPhone's automatic text enlarging is turned off",
+    "Fixed: after Check for updates the update screen could come back again and again — the last-resort update now runs at most once per version, and the phone's stored copy of the update file is refreshed first"
   ]}
 ];
 // ── THE SIMPLE UPDATE LOG ─────────────────────────────────────
@@ -4493,6 +4494,7 @@ var I18N=(function(){
     "Couldn't reach the network — try again once you have a connection.":'Keine Verbindung — versuche es erneut, sobald du online bist.',
     "Updates aren't supported in this browser.":'Updates werden in diesem Browser nicht unterstützt.',
     "You're already on the latest version.":'Du hast bereits die neueste Version.',
+    "The update is still on its way — close the app and open it again in a few minutes.":'Das Update ist noch unterwegs — schliesse die App und öffne sie in ein paar Minuten wieder.',
     'Reset':'Zurücksetzen','Move to Trash':'In den Papierkorb',
     // confirms / alerts
     'Delete this forever?':'Endgültig löschen?','Move this entry to the Trash?':'Diesen Eintrag in den Papierkorb legen?','Move this habit to the Trash?':'Diese Gewohnheit in den Papierkorb legen?',
@@ -6086,15 +6088,28 @@ var A={
     return fetch('sw.js?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(txt){
       var m=/CACHE_NAME\s*=\s*'([^']+)'/.exec(txt);
       if(!m)return true;
+      A._serverCache=m[1];
       return caches.keys().then(function(keys){return keys.indexOf(m[1])!==-1;});
     }).catch(function(){return true;});
   },
   // Last resort when a newer version is confirmed but the service worker
   // didn't take it: drop the worker and its caches (your data in
   // localStorage is untouched) and reload from the network.
+  // It's done at most once per version within 15 minutes (`lifeos-hard`):
+  // the phone can keep handing out its stored copy of sw.js for up to 10
+  // minutes after a release (GitHub Pages: max-age=600; iOS doesn't always
+  // skip it), so after the reload the OLD worker came back, the check right
+  // after start found the newer version again, and the update screen came
+  // back over and over. The stored copy is refreshed first (cache:'reload').
+  _hardRecently:function(name){
+    try{var h=JSON.parse(localStorage.getItem('lifeos-hard')||'null');return !!(h&&h.name===name&&Date.now()-h.at<15*60000);}catch(e){return false;}
+  },
   _hardUpdate:function(){
+    try{localStorage.setItem('lifeos-hard',JSON.stringify({name:A._serverCache||'',at:Date.now()}));}catch(e){}
     UpdateOverlay.show();
-    var reg=navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():Promise.resolve([]);
+    var reg=fetch('sw.js',{cache:'reload'}).catch(function(){}).then(function(){
+      return navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():[];
+    });
     reg.then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));})
       .then(function(){return caches.keys();})
       .then(function(keys){return Promise.all(keys.map(function(k){return caches.delete(k);}));})
@@ -6206,8 +6221,9 @@ var A={
       // update every time. Force a genuinely fresh fetch of sw.js first
       // — this warms the HTTP cache with the real current bytes before
       // reg.update() reads from that same cache, regardless of whether
-      // updateViaCache is honored.
-      fetch('sw.js',{cache:'no-store'}).catch(function(){}).then(function(){
+      // updateViaCache is honored. It must be cache:'reload' (network, then
+      // stored): 'no-store' fetched without storing, so it never warmed it.
+      fetch('sw.js',{cache:'reload'}).catch(function(){}).then(function(){
         return reg.update();
       }).then(function(){
         // updatefound usually fires synchronously as part of this call
@@ -6228,6 +6244,11 @@ var A={
           (firstInstall?Promise.resolve(true):A._latestInstalled()).then(function(ok){
             if(settled||found)return;
             if(ok){done("You're already on the latest version.");}
+            else if(A._hardRecently(A._serverCache)){
+              // tried a moment ago and the phone still has the old one: no
+              // second round (that's what looped)
+              done("The update is still on its way — close the app and open it again in a few minutes.");
+            }
             else{
               // a newer version exists but the worker events never said so
               settled=true;clearTimeout(watchdog);

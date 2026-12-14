@@ -80,6 +80,7 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   1.1.5 (beta, 2026-11-27): dragging + scrolling fixed (keepStill, top edge zone).
   1.1.6 (beta, 2026-11-30): habit days history (5 → 7 days no longer lowers the past).
   1.1.7 (beta, 2026-12-14): iOS text autosizing off (section titles came out huge once).
+  1.1.8 (beta, 2026-12-14): update screen can't loop (hard update once per version, sw.js refreshed).
 - NAME (4.3): the app is called "Today" on screen (manifest name/short_name,
   <title>, apple-mobile-web-app-title — the home-screen label is fixed when
   an icon is ADDED, so rename before people add it). Internal names keep
@@ -2823,6 +2824,27 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   `DB.load()`.
 
 ## Known gotchas
+- UPDATE SCREEN LOOP (1.1.8, "once… when i clicked update the loading screen
+  would continuously show up and not stop… in beta testing"; not reproduced,
+  the mechanism found by reading the code): `_latestInstalled` reads the
+  server's CACHE_NAME from `sw.js?c=<now>` (always fresh), but the worker the
+  phone installs comes from plain `sw.js`, which the phone can keep serving
+  from its HTTP cache for up to 10 minutes after a release (max-age=600;
+  iOS doesn't reliably honour updateViaCache:'none'). Mismatch →
+  `_hardUpdate` (unregister, delete caches, reload) → the OLD worker comes
+  back → the automatic check 1.2s after start (autoUpdate is ON by default)
+  finds the mismatch again → update screen again, until the stored copy
+  expired. The "warm the cache" fetch before reg.update() used
+  cache:'no-store', which never stores — it warmed nothing. Now: both
+  fetches of plain sw.js use cache:'reload' (network, then stored), and
+  `_hardUpdate` runs at most once per version within 15 minutes
+  (`lifeos-hard` = {name,at} in localStorage, `_hardRecently(name)`); a
+  blocked repeat says nothing when automatic and "The update is still on its
+  way — close the app and open it again in a few minutes." when tapped.
+  Tested with `_latestInstalled` faked to report v999: hard update once, the
+  repeat blocked (auto silent, manual message), a newer version or 15
+  minutes later allowed again; the normal path still says "already on the
+  latest version".
 - iOS TEXT AUTOSIZING (1.1.7, a phone screenshot from 27 Nov with Today's
   section titles — 11px uppercase `.caltitle`/`.sl` — drawn at about body
   size, "i've had these huge titles once"): nothing in the CSS changes their
