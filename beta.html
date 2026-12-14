@@ -2187,7 +2187,7 @@ function verName(v){return IS_BETA&&v===APP_VERSION?'Beta '+v:v;}
 // every beta push); when they're bundled into the next version, the beta of
 // it is "Beta 1.3" (BETA_BUILD 0) and then everyone gets 1.3. The released
 // app shows just its version.
-var BETA_BUILD=12;
+var BETA_BUILD=13;
 function buildName(){
   if(!IS_BETA)return APP_VERSION;
   if(!BETA_BUILD)return verName(APP_VERSION);
@@ -3572,6 +3572,7 @@ var CHANGELOG=[
     "Fixed: after Check for updates the update screen could come back again and again — the last-resort update now runs at most once per version, and the phone's stored copy of the update file is refreshed first",
     "Fixed: on a fresh start the tab bar showed every tab for a moment, even turned-off ones like the Blocker",
     "Version history is folded: it fades out at the bottom, and an arrow opens the full history",
+    "The beta's version history only lists released versions, not the coming one",
     "Version history starts at 1.0, the first official version — the old Beta versions before it aren't listed"
   ]}
 ];
@@ -3737,8 +3738,13 @@ var FIX_LABEL={bug:'Bug fixes',design:'Design fixes',both:'Design and bug fixes'
 // The version history starts at the first official version, 1.0: the
 // "Beta x.y" versions before it stay in CHANGELOG (What's New and USER_LOG
 // look versions up by name) but aren't listed, so they can't be confused
-// with the betas of now.
-function historyLog(){var i=CHANGELOG.findIndex(function(e){return e.v==='1.0';});return i<0?CHANGELOG.slice():CHANGELOG.slice(i);}
+// with the betas of now. A small beta (BETA_BUILD > 0, shown as e.g.
+// "1.1.12") lists only what's released: the version it's building toward
+// (APP_VERSION) isn't out yet, so it's left out until the full release.
+function historyLog(){
+  var i=CHANGELOG.findIndex(function(e){return e.v==='1.0';}),a=i<0?CHANGELOG.slice():CHANGELOG.slice(i);
+  return IS_BETA&&BETA_BUILD?a.filter(function(e){return e.v!==APP_VERSION;}):a;
+}
 function simpleHistory(){
   var out=[],run=null;
   historyLog().reverse().forEach(function(e){
