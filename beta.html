@@ -1593,6 +1593,18 @@ try{if(sessionStorage.getItem('lifeos-boot'))document.documentElement.classList.
   <button class="tab-item" data-tab="blocker" onclick="TabBar.go('blocker')"><svg class="ti-o" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7.5 2.8v5.6c0 4.5-3.1 7.9-7.5 9.2-4.4-1.3-7.5-4.7-7.5-9.2V6z"/></svg><svg class="ti-f" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7.5 2.8v5.6c0 4.5-3.1 7.9-7.5 9.2-4.4-1.3-7.5-4.7-7.5-9.2V6z" fill="currentColor"/></svg><span>Blocker</span></button>
   <button class="tab-item" data-tab="settings" onclick="TabBar.go('settings')"><svg class="ti-o" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.38 5.50 L10.80 3.48 L13.20 3.48 L13.62 5.50 L15.45 6.26 L17.18 5.13 L18.87 6.82 L17.74 8.55 L18.50 10.38 L20.52 10.80 L20.52 13.20 L18.50 13.62 L17.74 15.45 L18.87 17.18 L17.18 18.87 L15.45 17.74 L13.62 18.50 L13.20 20.52 L10.80 20.52 L10.38 18.50 L8.55 17.74 L6.82 18.87 L5.13 17.18 L6.26 15.45 L5.50 13.62 L3.48 13.20 L3.48 10.80 L5.50 10.38 L6.26 8.55 L5.13 6.82 L6.82 5.13 L8.55 6.26 Z"/><circle cx="12" cy="12" r="2.7"/></svg><svg class="ti-f" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.38 5.50 L10.80 3.48 L13.20 3.48 L13.62 5.50 L15.45 6.26 L17.18 5.13 L18.87 6.82 L17.74 8.55 L18.50 10.38 L20.52 10.80 L20.52 13.20 L18.50 13.62 L17.74 15.45 L18.87 17.18 L17.18 18.87 L15.45 17.74 L13.62 18.50 L13.20 20.52 L10.80 20.52 L10.38 18.50 L8.55 17.74 L6.82 18.87 L5.13 17.18 L6.26 15.45 L5.50 13.62 L3.48 13.20 L3.48 10.80 L5.50 10.38 L6.26 8.55 L5.13 6.82 L6.82 5.13 L8.55 6.26 Z" fill="currentColor"/><circle class="cf" cx="12" cy="12" r="3" stroke="none"/></svg><span>Menu</span></button>
 </div>
+<script>
+// The tabs switched off in Menu are hidden before the bar is first drawn:
+// the app's own code only runs at the end of this long page, and until then
+// every tab showed, the Blocker too (on a fresh start of the beta, which
+// comes from the network, long enough to see). TabBar.applyTabs keeps the
+// small copy in 'lifeos-tabs'; without it (first start) the data is read.
+(function(){try{
+  var h=localStorage.getItem('lifeos-tabs');
+  if(h==null){var d=JSON.parse(localStorage.getItem('lifeos')||'null');h=JSON.stringify((d&&d.settings&&d.settings.hiddenTabs)||['blocker']);}
+  JSON.parse(h).forEach(function(id){if(id==='settings')return;var b=document.querySelector('.tab-item[data-tab="'+id+'"]');if(b)b.style.display='none';});
+}catch(e){}})();
+</script>
 
 <button class="fab" id="fab" onclick="TabPlus.tap()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
 
@@ -2167,7 +2179,7 @@ function verName(v){return IS_BETA&&v===APP_VERSION?'Beta '+v:v;}
 // every beta push); when they're bundled into the next version, the beta of
 // it is "Beta 1.3" (BETA_BUILD 0) and then everyone gets 1.3. The released
 // app shows just its version.
-var BETA_BUILD=8;
+var BETA_BUILD=9;
 function buildName(){
   if(!IS_BETA)return APP_VERSION;
   if(!BETA_BUILD)return verName(APP_VERSION);
@@ -3549,7 +3561,8 @@ var CHANGELOG=[
     "Fixed: moving a project or task straight after picking it up scrolled the whole page away",
     "Fixed: changing a habit's days only counts from that day on — earlier days keep the days they had, so going from 5 to 7 days a week no longer lowers the score",
     "Fixed: section titles (like Tasks or a Habits project's name) could suddenly show much bigger than they should — the iPhone's automatic text enlarging is turned off",
-    "Fixed: after Check for updates the update screen could come back again and again — the last-resort update now runs at most once per version, and the phone's stored copy of the update file is refreshed first"
+    "Fixed: after Check for updates the update screen could come back again and again — the last-resort update now runs at most once per version, and the phone's stored copy of the update file is refreshed first",
+    "Fixed: on a fresh start the tab bar showed every tab for a moment, even turned-off ones like the Blocker"
   ]}
 ];
 // ── THE SIMPLE UPDATE LOG ─────────────────────────────────────
@@ -10704,6 +10717,7 @@ var TabBar={
   // can't be hidden).
   applyTabs:function(){
     var h=DB.data.settings.hiddenTabs||[];
+    try{localStorage.setItem('lifeos-tabs',JSON.stringify(h));}catch(e){} // for the bar's first frame (script after its markup)
     document.querySelectorAll('.tab-item').forEach(function(el){
       var id=el.getAttribute('data-tab');
       el.style.display=(id!=='settings'&&h.indexOf(id)!==-1)?'none':'';

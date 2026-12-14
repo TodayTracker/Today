@@ -81,6 +81,7 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   1.1.6 (beta, 2026-11-30): habit days history (5 → 7 days no longer lowers the past).
   1.1.7 (beta, 2026-12-14): iOS text autosizing off (section titles came out huge once).
   1.1.8 (beta, 2026-12-14): update screen can't loop (hard update once per version, sw.js refreshed).
+  1.1.9 (beta, 2026-12-14): turned-off tabs hidden from the tab bar's first frame.
 - NAME (4.3): the app is called "Today" on screen (manifest name/short_name,
   <title>, apple-mobile-web-app-title — the home-screen label is fixed when
   an icon is ADDED, so rename before people add it). Internal names keep
@@ -2824,6 +2825,18 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   `DB.load()`.
 
 ## Known gotchas
+- TAB BAR FIRST FRAME (1.1.9, "in the first millisecond in the menu bar it
+  shows all tabs even the one disabled like blocker… after freshly opening
+  the app"): the tab bar markup sits near the top of the body, but
+  TabBar.applyTabs (main script) runs only at the end of the long page — on
+  a fresh start of the beta (network-first) long enough to see all six
+  tabs. A tiny script right AFTER the `.tabbar` markup hides the turned-off
+  tabs before the first paint, from `lifeos-tabs` (JSON list, written by
+  applyTabs on every start and every Menu change); without it (first start
+  after the update) it reads settings.hiddenTabs from 'lifeos', default
+  ['blocker']. Tested with the page cut off after the bar (no app code ran):
+  copy / first start from data / Blocker turned on. Anything else drawn
+  before the main script that depends on settings needs the same treatment.
 - UPDATE SCREEN LOOP (1.1.8, "once… when i clicked update the loading screen
   would continuously show up and not stop… in beta testing"; not reproduced,
   the mechanism found by reading the code): `_latestInstalled` reads the
