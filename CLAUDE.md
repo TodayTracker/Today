@@ -87,6 +87,7 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   1.1.12 (beta, 2026-12-14): version history folds with a fade + arrow (like the day bar).
   1.1.13 (beta, 2026-12-14): the beta's version history leaves out the unreleased version.
   1.1.14 (beta, 2026-12-14): Statistics' Habits / Deleted lists fold like Overview's categories.
+  1.1.15 (beta, 2026-12-19): yearly habits (birthdays) — a date instead of weekdays.
 - NAME (4.3): the app is called "Today" on screen (manifest name/short_name,
   <title>, apple-mobile-web-app-title — the home-screen label is fixed when
   an icon is ADDED, so rename before people add it). Internal names keep
@@ -2394,6 +2395,24 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   normal habits never show them. The habit page's days line is
   `habitWhen(it)` ("Every day · 9 Oct – 13 Oct"). Tested: on exactly its
   days in Today, panels, score (3 days so far), edit window round trip.
+- YEARLY HABITS (1.1.15, asked how to do birthdays; own type offered, the user
+  chose "habits… die einmal im jahr kommen. Und man kann das datum selber
+  bestimmen"): a Habits project's "+" → Yearly habit (`A.startYearlyHabit` →
+  `DailyItemSheet.open(cat,null,null,false,true)`). `it.yearly` = 'MM-DD',
+  `it.days` = [] (released versions without it just don't show the habit).
+  `dueOn` handles it (via `schedOn`), so Today, the day panels, scores and
+  charts follow; `yearlyDs(md,y)` (29 Feb → the 28th in other years),
+  `yearlyNext(md)` = the next date from today. NEVER test `it.days.length`
+  for "has a schedule": use `habitHasDays(it)`. The date's history sits in
+  daysHist ({ds,days:[],yearly}), written by `setHabitDays(it,days,yearly)` —
+  changing the date only counts from then on. Score over all time (title
+  "All time"), streak looks back 20 years; not in best/worst. Window: one
+  row "Every year on" (native date, its year is ignored) instead of the days
+  card. A yearly habit is in a day's list once a year, so the Habits page
+  lists them under the day (`renderYearly`, `#habits-yearly.sp`, "Every
+  year", next first, tap = habit page; nothing there without any). No
+  advance notice ("Anna in 5 days") and no marks in Today's calendar —
+  offered as ideas, not asked for.
 - NAME PER DAY (4.28, "workout is one habit but one day I can call it
   chest day, other pull day… the title stays the current name"): a habit
   (not a tracker habit — its name is the tracker's) can have
