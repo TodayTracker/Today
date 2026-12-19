@@ -88,6 +88,7 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   1.1.13 (beta, 2026-12-14): the beta's version history leaves out the unreleased version.
   1.1.14 (beta, 2026-12-14): Statistics' Habits / Deleted lists fold like Overview's categories.
   1.1.15 (beta, 2026-12-19): yearly habits (birthdays) — a date instead of weekdays.
+  1.1.16 (beta, 2026-12-19): yearly habits pick a month and a day, no year.
 - NAME (4.3): the app is called "Today" on screen (manifest name/short_name,
   <title>, apple-mobile-web-app-title — the home-screen label is fixed when
   an icon is ADDED, so rename before people add it). Internal names keep
@@ -2406,9 +2407,11 @@ king83853/LifeOS; the old address is gone, GitHub Pages doesn't redirect).
   for "has a schedule": use `habitHasDays(it)`. The date's history sits in
   daysHist ({ds,days:[],yearly}), written by `setHabitDays(it,days,yearly)` —
   changing the date only counts from then on. Score over all time (title
-  "All time"), streak looks back 20 years; not in best/worst. Window: one
-  row "Every year on" (native date, its year is ignored) instead of the days
-  card. A yearly habit is in a day's list once a year, so the Habits page
+  "All time"), streak looks back 20 years; not in best/worst. Window: two
+  dropdown rows, Month and Day (`showYear`/`setMd`, `this.md`), instead of the
+  days card — 1.1.15 had a native date field whose year was ignored: "every
+  year and i have to select a year??" (1.1.16). Never ask for a value that
+  isn't used. A day the month doesn't have becomes its last one. A yearly habit is in a day's list once a year, so the Habits page
   lists them under the day (`renderYearly`, `#habits-yearly.sp`, "Every
   year", next first, tap = habit page; nothing there without any). No
   advance notice ("Anna in 5 days") and no marks in Today's calendar —

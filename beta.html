@@ -2091,7 +2091,8 @@ try{if(sessionStorage.getItem('lifeos-boot'))document.documentElement.classList.
       <textarea class="sh-text" id="daily-item-desc" rows="1" placeholder="Description" oninput="_shGrow(this)"></textarea>
     </div>
     <div class="opt-group" id="daily-item-year" style="display:none">
-      <div class="opt-row"><div class="opt-text"><div class="opt-title">Every year on</div></div><input type="date" class="sh-rin" id="daily-item-date"></div>
+      <div class="opt-row"><div class="opt-text"><div class="opt-title">Month</div></div><div id="daily-item-month"></div></div>
+      <div class="opt-row"><div class="opt-text"><div class="opt-title">Day</div></div><div id="daily-item-day"></div></div>
     </div>
     <div class="opt-group" id="daily-item-days-card">
       <div class="opt-row sh-days-row"><div class="type-grid days" id="daily-item-days"></div></div>
@@ -2201,7 +2202,7 @@ function verName(v){return IS_BETA&&v===APP_VERSION?'Beta '+v:v;}
 // every beta push); when they're bundled into the next version, the beta of
 // it is "Beta 1.3" (BETA_BUILD 0) and then everyone gets 1.3. The released
 // app shows just its version.
-var BETA_BUILD=15;
+var BETA_BUILD=16;
 function buildName(){
   if(!IS_BETA)return APP_VERSION;
   if(!BETA_BUILD)return verName(APP_VERSION);
@@ -3575,7 +3576,7 @@ var CHANGELOG=[
     "Export saves the backup straight away — no more message about attached files (they're still in it)"
   ]},
   {v:'1.2',notes:[
-    "Yearly habits: the + in a Habits project has Yearly habit — a habit with a date instead of weekdays, for birthdays for example. It comes up on that day every year, and the project's page lists all of them under Every year, the next one first",
+    "Yearly habits: the + in a Habits project has Yearly habit — a habit with a month and a day instead of weekdays, for birthdays for example. It comes up on that day every year, and the project's page lists all of them under Every year, the next one first",
     "Tracker charts judge every day by the goal it had then: the goal line steps where you changed it, so days that met the old goal stay green",
     "Tracker charts fill the colour between the line and the goal, green above it and red below (the other way round for an \"at most\" goal)",
     "The goal line on tracker charts is thinner and dark grey, without the \"Goal\" label",
@@ -4493,7 +4494,7 @@ var I18N=(function(){
     'Consistency score':'Konsistenz-Wert','Scheduled tasks':'Geplante Aufgaben','Scheduled task':'Geplante Aufgabe','Scheduled':'Geplant','No scheduled tasks yet.':'Noch keine geplanten Aufgaben.','Files':'Dateien','Attach a file':'Datei anhängen','Restore the task first.':'Stell zuerst die Aufgabe wieder her.','This file is still loading — try again in a moment.':'Diese Datei lädt noch — versuch es gleich nochmal.',"This file isn't on this phone any more.":'Diese Datei ist nicht mehr auf diesem Handy.','Last 3 months':'Letzte 3 Monate','Last month':'Letzter Monat','Last week':'Letzte Woche','done':'erledigt','skipped':'übersprungen','since':'seit','logged':'erfasst','Average':'Schnitt','7-day average':'7-Tage-Schnitt','a day':'pro Tag','a week':'pro Woche','a month':'pro Monat','Average of the days shown':'Schnitt der gezeigten Tage','Average of the weeks shown':'Schnitt der gezeigten Wochen','Average of the months shown':'Schnitt der gezeigten Monate','Of the days shown':'Von den gezeigten Tagen','Of the weeks shown':'Von den gezeigten Wochen','Of the months shown':'Von den gezeigten Monaten','Time range':'Zeitraum','All time':'Gesamte Zeit','3 months':'3 Monate','1 month':'1 Monat','1 week':'1 Woche','Best score':'Bester Wert','Widgets':'Widgets','Chart':'Diagramm','Replace':'Ersetzen','Loading backup':'Backup wird geladen',"This file isn't a backup from this app — pick a file made with Export.":'Diese Datei ist kein Backup aus dieser App — wähle eine Datei, die mit Exportieren erstellt wurde.','Done tasks':'Erledigte Aufgaben','Share':'Teilen','Bar chart':'Balkendiagramm','Perfect streak':'Perfekte Serie','days in a row with every habit done':'Tage in Folge mit allen Gewohnheiten erledigt','All widgets are turned off':'Alle Widgets sind ausgeschaltet','Worst score':'Schlechtester Wert','Consistency':'Konsistenz',
     '⚠️ War Room':'⚠️ War Room','War Room':'War Room','📈 Tracker':'📈 Tracker','📋 List':'📋 Liste','✅ To-do':'✅ To-do',
     'Nothing else matters until the War Room is clear.':'Nichts anderes zählt, bis der War Room leer ist.',
-    'Nothing to do today.':'Heute nichts zu tun.','Nothing scheduled for today.':'Für heute ist nichts geplant.','Nothing here.':'Hier ist nichts.','Delete forever':'Endgültig löschen','New task':'Neue Aufgabe','New habit':'Neue Gewohnheit','Unit':'Einheit','Delete project':'Projekt löschen','Remove from habits':'Aus Gewohnheiten entfernen','Project settings':'Projekteinstellungen','Remove':'Entfernen','Remove this tracker from your habits? The tracker and its entries stay.':'Diesen Tracker aus den Gewohnheiten entfernen? Der Tracker und seine Einträge bleiben.','Optional':'Optional','kg, kcal, h':'kg, kcal, h','Temporary habit':'Befristete Gewohnheit','Yearly habit':'Jährliche Gewohnheit','Every year':'Jedes Jahr','Every year on':'Jedes Jahr am','Start':'Start','End':'Ende','Delete all forever':'Alle endgültig löschen','Delete all':'Alle löschen','Yesterday':'Gestern','Earlier':'Früher',
+    'Nothing to do today.':'Heute nichts zu tun.','Nothing scheduled for today.':'Für heute ist nichts geplant.','Nothing here.':'Hier ist nichts.','Delete forever':'Endgültig löschen','New task':'Neue Aufgabe','New habit':'Neue Gewohnheit','Unit':'Einheit','Delete project':'Projekt löschen','Remove from habits':'Aus Gewohnheiten entfernen','Project settings':'Projekteinstellungen','Remove':'Entfernen','Remove this tracker from your habits? The tracker and its entries stay.':'Diesen Tracker aus den Gewohnheiten entfernen? Der Tracker und seine Einträge bleiben.','Optional':'Optional','kg, kcal, h':'kg, kcal, h','Temporary habit':'Befristete Gewohnheit','Yearly habit':'Jährliche Gewohnheit','Every year':'Jedes Jahr','Start':'Start','End':'Ende','Delete all forever':'Alle endgültig löschen','Delete all':'Alle löschen','Yesterday':'Gestern','Earlier':'Früher',
     // actions
     'Add':'Hinzufügen','Add task':'Aufgabe hinzufügen','Add habit':'Gewohnheit hinzufügen','Habit name':'Name der Gewohnheit','Edit habit':'Gewohnheit bearbeiten','Delete habit':'Gewohnheit löschen','Description (optional)':'Beschreibung (optional)','Add category':'Kategorie hinzufügen','Add project':'Projekt hinzufügen','Cancel':'Abbrechen','Close':'Schließen','Delete':'Löschen','Save':'Speichern','Restore':'Wiederherstellen',
     'Export':'Exportieren','Import':'Importieren','Templates':'Vorlagen','What gets added':'Was hinzukommt','Skip':'Überspringen','Empty':'Leer','Empty trash':'Papierkorb leeren','OK':'OK','Enter':'Eingeben',
@@ -9219,7 +9220,7 @@ var DailyItemSheet={
     var end=new Date(T);end.setDate(end.getDate()+29); // a 30-day run to start from
     this.showDates(!!temp&&!this.trackerPid,dStr(T),dStr(end));
     this.perDay=false;this.dayNames={};this.showPerDay();
-    this.showYear(!!yearly&&!this.trackerPid,dStr(T));
+    this.showYear(!!yearly&&!this.trackerPid,dStr(T).slice(5));
     this.renderDays();
     _overlayOpen('daily-item-sheet-overlay');
     if(!this.trackerPid)setTimeout(function(){_autoFocus(document.getElementById('daily-item-inp'));},300);
@@ -9252,7 +9253,7 @@ var DailyItemSheet={
     this.showGoal(hasGoal(it)?it.goal:null,it.goalLow);
     this.showDates(!!it.until,habitCreatedDs(it),it.until||'');
     this.perDay=!!it.perDay;this.dayNames=Object.assign({},it.dayNames||{});this.showPerDay();
-    this.showYear(!!it.yearly,it.yearly?yearlyNext(it.yearly):'');
+    this.showYear(!!it.yearly,it.yearly);
     this.renderDays();
     _overlayOpen('daily-item-sheet-overlay');
   },
@@ -9291,20 +9292,26 @@ var DailyItemSheet={
     document.getElementById('daily-item-start').value=start||'';
     document.getElementById('daily-item-end').value=end||'';
   },
-  // A yearly habit (a birthday): one date instead of the weekdays. Only its
-  // day and month count, so any year can be picked (a year of birth too).
-  showYear:function(on,ds){
+  // A yearly habit (a birthday): a month and a day instead of the weekdays
+  // (no year — it comes every year). this.md = 'MM-DD'.
+  md:'',
+  showYear:function(on,md){
     this.yearly=on;
     document.getElementById('daily-item-year').style.display=on?'':'none';
     document.getElementById('daily-item-days-card').style.display=on?'none':'';
-    if(on)document.getElementById('daily-item-pd-box').style.display='none';
-    document.getElementById('daily-item-date').value=ds||'';
+    if(!on)return;
+    document.getElementById('daily-item-pd-box').style.display='none';
+    this.setMd(+md.slice(0,2),+md.slice(3));
   },
-  // 'MM-DD', or null without a date. An untouched 28 Feb that stands for
-  // 29 Feb this year stays 29 Feb.
-  readYear:function(old){
-    var v=document.getElementById('daily-item-date').value;if(!v)return null;
-    return old&&v===yearlyNext(old)?old:v.slice(-5);
+  // Draws both dropdowns; a day the month doesn't have becomes its last one
+  // (February offers the 29th: other years it falls on the 28th)
+  setMd:function(m,d){
+    var n=new Date(2024,m,0).getDate(),mo=[],da=[],two=function(x){return String(x).padStart(2,'0');};
+    d=Math.min(d,n);this.md=two(m)+'-'+two(d);
+    for(var i=1;i<=12;i++)mo.push({value:i,label:new Date(2024,i-1,1).toLocaleDateString(dLoc(),{month:'long'})});
+    for(i=1;i<=n;i++)da.push({value:i,label:String(i)});
+    document.getElementById('daily-item-month').innerHTML=customSelect(mo,m,'DailyItemSheet.setMd(+this.value,'+d+')');
+    document.getElementById('daily-item-day').innerHTML=customSelect(da,d,'DailyItemSheet.setMd('+m+',+this.value)');
   },
   // [start, end] as YYYY-MM-DD, in order; null when a date is missing
   readDates:function(){
@@ -9381,7 +9388,7 @@ var DailyItemSheet={
   },
   save:function(){
     if(!_sheetLive('daily-item-sheet-overlay'))return; // already saved, window closing
-    if(!this.catId||(this.yearly?!this.readYear():!this.selectedDays.length))return;
+    if(!this.catId||(!this.yearly&&!this.selectedDays.length))return;
     if(this.editId){
       var it=DB.data.dailyItems.find(function(x){return x.id===DailyItemSheet.editId;});
       if(it){
@@ -9395,7 +9402,7 @@ var DailyItemSheet={
         } else {
           setHabitGoal(it,this.readGoal(),this.goalLow); // past days keep the goal they had
         }
-        setHabitDays(it,this.yearly?[]:this.selectedDays,this.yearly?this.readYear(it.yearly):null); // past days keep the days they had
+        setHabitDays(it,this.yearly?[]:this.selectedDays,this.yearly?this.md:null); // past days keep the days they had
         if(this.movePid&&isHabitsProject(this.movePid))it.pid=this.movePid; // the Project row
         DB.save();
       }
@@ -9416,7 +9423,7 @@ var DailyItemSheet={
       var nid=DB.addDailyItem(this.catId,text,this.yearly?[]:this.selectedDays.slice(),curHabitsPid());
       var ni=DB.data.dailyItems.find(function(x){return x.id===nid;});
       if(ni&&range){ni.created=range[0];ni.until=range[1];}
-      if(ni&&this.yearly)ni.yearly=this.readYear();
+      if(ni&&this.yearly)ni.yearly=this.md;
       var nd=document.getElementById('daily-item-desc').value.trim();
       if(ni&&nd)ni.desc=nd; // (a new habit's description used to be dropped)
       if(ni&&(this.perDay||Object.keys(this.dayNames).length))this._applyPerDay(ni);
